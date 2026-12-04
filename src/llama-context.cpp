@@ -1724,7 +1724,7 @@ bool llama_context::spec_verify_arm(llama_seq_id seq_id, const llama_spec_verify
     return true;
 }
 
-int32_t llama_context::spec_verify_result(llama_seq_id seq_id, int32_t * out, int32_t n_out) {
+int32_t llama_context::spec_verify_result(llama_seq_id seq_id, int32_t * out, int32_t n_out, const char ** first_backend) {
     synchronize();
 
     const auto it = spec_verify.find(seq_id);
@@ -1748,6 +1748,11 @@ int32_t llama_context::spec_verify_result(llama_seq_id seq_id, int32_t * out, in
 
     std::copy(step.draft.begin(), step.draft.begin() + n_accepted, out + 1);
     out[1 + n_accepted] = (int32_t) step.result[1];
+
+    if (first_backend != nullptr) {
+        *first_backend = spec_verify_reported ? nullptr : ggml_backend_name(step.result_backend);
+        spec_verify_reported = true;
+    }
 
     return n_emit;
 }
@@ -2631,11 +2636,9 @@ int llama_context::decode(const llama_batch_ext & batch_inp) {
 
                 auto * backend = ggml_backend_sched_get_tensor_backend(sched.get(), t);
                 ggml_backend_tensor_get_async(backend, t, slot, 0, ggml_nbytes(t));
-                if (!spec_verify_reported) {
-                    LLAMA_LOG_INFO("speculative verifier result backend: %s\n", ggml_backend_name(backend));
-                    spec_verify_reported = true;
-                }
-                spec_verify.at(seq_id).result = slot;
+                auto & step = spec_verify.at(seq_id);
+                step.result = slot;
+                step.result_backend = backend;
             }
         }
 
@@ -4914,8 +4917,8 @@ bool llama_spec_verify_arm(llama_context * ctx, llama_seq_id seq_id, const llama
     return ctx->spec_verify_arm(seq_id, inp);
 }
 
-int32_t llama_spec_verify_result(llama_context * ctx, llama_seq_id seq_id, int32_t * out, int32_t n_out) {
-    return ctx->spec_verify_result(seq_id, out, n_out);
+int32_t llama_spec_verify_result(llama_context * ctx, llama_seq_id seq_id, int32_t * out, int32_t n_out, const char ** first_backend) {
+    return ctx->spec_verify_result(seq_id, out, n_out, first_backend);
 }
 
 llama_token llama_get_sampled_token_ith(llama_context * ctx, int32_t i) {

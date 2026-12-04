@@ -760,7 +760,11 @@ static bool common_sampler_verify_result(struct common_sampler * gsmpl, struct l
 
     std::vector<int32_t> out(1 + n_draft + 1);
 
-    const int32_t n_emit = llama_spec_verify_result(ctx, seq_id, out.data(), (int32_t) out.size());
+    const char * first_backend = nullptr;
+    const int32_t n_emit = llama_spec_verify_result(ctx, seq_id, out.data(), (int32_t) out.size(), &first_backend);
+    if (first_backend != nullptr) {
+        LOG_INF("speculative verifier result backend: %s\n", first_backend);
+    }
     if (n_emit == 0) {
         return false;
     }

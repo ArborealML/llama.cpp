@@ -290,7 +290,7 @@ public:
     bool set_sampler(llama_seq_id seq_id, llama_sampler * sampler);
 
     bool    spec_verify_arm   (llama_seq_id seq_id, const llama_spec_verify_inputs * inp);
-    int32_t spec_verify_result(llama_seq_id seq_id, int32_t * out, int32_t n_out);
+    int32_t spec_verify_result(llama_seq_id seq_id, int32_t * out, int32_t n_out, const char ** first_backend);
 
 private:
     llm_graph_result * get_gf_res_prev();

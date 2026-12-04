@@ -855,6 +855,7 @@ struct llama_spec_verify_step {
 
     // its result slot, set by the decode that verified it
     const float * result = nullptr;
+    ggml_backend_t result_backend = nullptr;
 };
 
 class llm_graph_input_sampling : public llm_graph_input_i {
