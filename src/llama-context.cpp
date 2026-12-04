@@ -2629,7 +2629,12 @@ int llama_context::decode(const llama_batch_ext & batch_inp) {
                 GGML_ASSERT(ggml_nelements(t) <= 3 && seq_id >= 0 && seq_id < (llama_seq_id) this->n_seq_max());
                 float * slot = (float *) ggml_backend_buffer_get_base(buf_spec_verify.get()) + 3*seq_id;
 
-                ggml_backend_tensor_get_async(ggml_backend_sched_get_tensor_backend(sched.get(), t), t, slot, 0, ggml_nbytes(t));
+                auto * backend = ggml_backend_sched_get_tensor_backend(sched.get(), t);
+                ggml_backend_tensor_get_async(backend, t, slot, 0, ggml_nbytes(t));
+                if (!spec_verify_reported) {
+                    LLAMA_LOG_INFO("speculative verifier result backend: %s\n", ggml_backend_name(backend));
+                    spec_verify_reported = true;
+                }
                 spec_verify.at(seq_id).result = slot;
             }
         }

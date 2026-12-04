@@ -393,6 +393,7 @@ private:
     std::map<llama_seq_id, llama_spec_verify_step> spec_verify;
     uint32_t spec_verify_n_nodes = 0;
     bool     spec_verify_probed  = false;
+    bool     spec_verify_reported = false;
 
     // sequence embeddings output (map of [n_embd] vectors)
     // populated only when pooling_type != LLAMA_POOLING_TYPE_NONE
